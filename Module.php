@@ -9,6 +9,8 @@ use CWebUser;
 class Module extends CModule {
 
     public function init(): void {
+        // Guard umbrella Informativos
+        if (defined('ZBX_INFORMATIVOS_ACTIVE') && ZBX_INFORMATIVOS_ACTIVE === true) { return; }
         // Menu Serviços → Suggestion Box para todos os usuários
         APP::Component()->get('menu.main')
             ->findOrAdd(_('Services'))
