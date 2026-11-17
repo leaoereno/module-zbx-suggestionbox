@@ -116,7 +116,13 @@ $t = static fn(string $key): string => I18n::t($key);
 }
 .rp-filter-bar label { font-weight: 600; color: var(--rp-text); }
 .rp-limit-select {
-    padding: 6px 10px;
+    padding: 6px 10px !important;
+    min-width: 150px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 32px !important;
+    line-height: normal !important;
+    box-sizing: border-box !important;
     border: 1px solid var(--rp-border);
     border-radius: var(--rp-radius-sm);
     font-size: 13px;
@@ -124,6 +130,7 @@ $t = static fn(string $key): string => I18n::t($key);
     cursor: pointer;
     outline: none;
 }
+.rp-limit-select option { font-size: 13px; padding: 6px; line-height: 1.4; }
 .rp-btn-export {
     margin-left: auto;
     padding: 7px 16px;

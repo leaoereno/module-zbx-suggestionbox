@@ -115,7 +115,7 @@ final class I18n {
         'pt_BR' => [
             // Menu (Module.php)
             'menu_suggestion_box'      => 'Central de Idéias',
-            'menu_suggestions_report'  => 'Relatório da Central de Idéias',
+            'menu_suggestions_report'  => 'Central de Idéias',
 
             // List view — header
             'app_title'                => 'Central de Idéias',
