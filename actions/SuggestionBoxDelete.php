@@ -1,9 +1,12 @@
 <?php
 namespace Modules\SuggestionBox\Actions;
 
+require_once dirname(__DIR__) . '/lib/I18n.php';
+
 use CController,
     CControllerResponseData,
     CWebUser;
+use Modules\SuggestionBox\Lib\I18n;
 
 class SuggestionBoxDelete extends CController {
 
@@ -29,7 +32,7 @@ class SuggestionBoxDelete extends CController {
         ));
         if (!$sug) {
             $this->setResponse(new CControllerResponseData([
-                'main_block' => json_encode(['success' => false, 'error' => 'Sugestão não encontrada.'])
+                'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_suggestion_not_found')])
             ]));
             return;
         }
@@ -42,7 +45,7 @@ class SuggestionBoxDelete extends CController {
 
         if (!$isAuthor && !$isSuperAdmin) {
             $this->setResponse(new CControllerResponseData([
-                'main_block' => json_encode(['success' => false, 'error' => 'Sem permissão.'])
+                'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_no_permission')])
             ]));
             return;
         }
@@ -56,7 +59,7 @@ class SuggestionBoxDelete extends CController {
         $this->setResponse(new CControllerResponseData([
             'main_block' => json_encode([
                 'success' => $ok,
-                'error'   => $ok ? null : 'Erro ao excluir.',
+                'error'   => $ok ? null : I18n::t('err_delete'),
             ])
         ]));
     }

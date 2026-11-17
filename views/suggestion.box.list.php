@@ -1,8 +1,12 @@
 <?php declare(strict_types = 1);
 /**
  * View: suggestion.box.list.php
- * Página principal do Suggestion Box.
+ * Página principal do Suggestion Box / Central de Idéias.
  */
+
+require_once dirname(__DIR__) . '/lib/I18n.php';
+
+use Modules\SuggestionBox\Lib\I18n;
 
 $suggestions  = $data['suggestions']  ?? [];
 $allTags      = $data['allTags']      ?? [];
@@ -12,6 +16,8 @@ $sort         = $data['sort']         ?? 'votes';
 $currentUser  = $data['currentUser']  ?? [];
 $isSuperAdmin = $data['isSuperAdmin'] ?? false;
 $currentUserId = (int)($currentUser['userid'] ?? 0);
+
+$t = static fn(string $key): string => I18n::t($key);
 ?>
 <style>
 /* ========================================================
@@ -637,13 +643,13 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
         <div class="sb-header-left">
             <h1>
                 <span class="sb-icon">💡</span>
-                Suggestion Box
+                <?= htmlspecialchars($t('app_title')) ?>
             </h1>
-            <p>Compartilhe ideias, vote nas melhores e ajude a definir o que será desenvolvido.</p>
+            <p><?= htmlspecialchars($t('app_subtitle')) ?></p>
         </div>
         <button class="sb-btn-new" onclick="sbOpenModal()">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            Nova Sugestão
+            <?= htmlspecialchars($t('btn_new_suggestion')) ?>
         </button>
     </div>
 
@@ -651,19 +657,19 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
     <div class="sb-stats">
         <div class="sb-stat">
             <strong><?= count($suggestions) ?></strong>
-            <?= count($suggestions) === 1 ? 'sugestão' : 'sugestões' ?>
+            <?= htmlspecialchars(count($suggestions) === 1 ? $t('stat_suggestion_singular') : $t('stat_suggestion_plural')) ?>
         </div>
         <?php
         $totalVotes = array_sum(array_column($suggestions, 'vote_count'));
         ?>
         <div class="sb-stat">
             <strong><?= $totalVotes ?></strong>
-            <?= $totalVotes === 1 ? 'voto registrado' : 'votos registrados' ?>
+            <?= htmlspecialchars($totalVotes === 1 ? $t('stat_vote_recorded_singular') : $t('stat_vote_recorded_plural')) ?>
         </div>
         <?php if ($isSuperAdmin): ?>
         <div class="sb-stat">
             <a href="zabbix.php?action=suggestion.box.report" style="color:var(--sb-primary);font-weight:600;text-decoration:none;">
-                📊 Ver Relatório Completo →
+                📊 <?= htmlspecialchars($t('link_view_full_report')) ?>
             </a>
         </div>
         <?php endif; ?>
@@ -677,15 +683,15 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
                 type="text"
                 id="sb-search-input"
                 class="sb-search"
-                placeholder="Buscar por título ou descrição..."
+                placeholder="<?= htmlspecialchars($t('placeholder_search')) ?>"
                 value="<?= $search ?>"
             >
         </div>
         <div class="sb-sort-wrap">
-            <label for="sb-sort-select">Ordenar:</label>
+            <label for="sb-sort-select"><?= htmlspecialchars($t('label_sort')) ?></label>
             <select id="sb-sort-select" class="sb-sort-select">
-                <option value="votes"  <?= $sort === 'votes'  ? 'selected' : '' ?>>Mais votados</option>
-                <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Mais recentes</option>
+                <option value="votes"  <?= $sort === 'votes'  ? 'selected' : '' ?>><?= htmlspecialchars($t('sort_most_voted')) ?></option>
+                <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= htmlspecialchars($t('sort_most_recent')) ?></option>
             </select>
         </div>
     </div>
@@ -693,9 +699,9 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
     <!-- TAG FILTER -->
     <?php if ($allTags): ?>
     <div class="sb-tags-filter">
-        <span class="sb-tags-filter-label">Tags:</span>
+        <span class="sb-tags-filter-label"><?= htmlspecialchars($t('label_tags')) ?></span>
         <?php if ($activeTag): ?>
-            <span class="sb-tag-pill clear" onclick="sbFilterTag('')">✕ Limpar filtro</span>
+            <span class="sb-tag-pill clear" onclick="sbFilterTag('')"><?= htmlspecialchars($t('clear_filter')) ?></span>
         <?php endif; ?>
         <?php foreach ($allTags as $t): ?>
             <span class="sb-tag-pill <?= $activeTag === $t ? 'active' : '' ?>"
@@ -714,7 +720,7 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
             <svg fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
                 <path d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
             </svg>
-            <p>Nenhuma sugestão encontrada. Seja o primeiro a contribuir!</p>
+            <p><?= htmlspecialchars($t('empty_list')) ?></p>
         </div>
         <?php else: ?>
         <?php foreach ($suggestions as $sug): ?>
@@ -754,21 +760,21 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
                     class="sb-vote-btn <?= $userVoted ? 'voted' : '' ?>"
                     id="sb-vote-btn-<?= $sid ?>"
                     onclick="sbVote(<?= $sid ?>)"
-                    title="<?= $userVoted ? 'Remover voto' : 'Votar nesta ideia' ?>"
+                    title="<?= htmlspecialchars($userVoted ? $t('title_remove_vote') : $t('title_vote_idea')) ?>"
                 >
                     <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/>
                         <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
                     </svg>
-                    <?= $userVoted ? 'Votou' : 'Votar' ?>
+                    <?= htmlspecialchars($userVoted ? $t('btn_voted') : $t('btn_vote')) ?>
                 </button>
                 <div>
                     <div class="sb-vote-count" id="sb-vc-<?= $sid ?>"><?= $voteCount ?></div>
-                    <div class="sb-vote-label"><?= $voteCount === 1 ? 'voto' : 'votos' ?></div>
+                    <div class="sb-vote-label"><?= htmlspecialchars($voteCount === 1 ? $t('vote_singular') : $t('vote_plural')) ?></div>
                 </div>
                 <?php if ($canDelete): ?>
                 <div class="sb-card-actions">
-                    <button class="sb-btn-delete" onclick="sbDelete(<?= $sid ?>)" title="Excluir sugestão">
+                    <button class="sb-btn-delete" onclick="sbDelete(<?= $sid ?>)" title="<?= htmlspecialchars($t('title_delete_suggestion')) ?>">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                             <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
@@ -788,8 +794,8 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
 <div class="sb-view-modal-overlay" id="sb-view-modal">
     <div class="sb-view-modal" role="dialog" aria-modal="true">
         <div class="sb-view-modal-header">
-            <h2 id="sb-view-title">Título</h2>
-            <button class="sb-modal-close" onclick="sbCloseViewModal()" aria-label="Fechar">✕</button>
+            <h2 id="sb-view-title"><?= htmlspecialchars($t('field_title_label')) ?></h2>
+            <button class="sb-modal-close" onclick="sbCloseViewModal()" aria-label="<?= htmlspecialchars($t('aria_close')) ?>">✕</button>
         </div>
         <div class="sb-view-modal-body">
             <div class="sb-view-modal-meta">
@@ -803,35 +809,9 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
             <div class="sb-view-modal-tags" id="sb-view-tags"></div>
         </div>
         <div class="sb-view-modal-footer">
-            <span style="font-size:13px;color:var(--sb-muted);">Votos:</span>
+            <span style="font-size:13px;color:var(--sb-muted);"><?= htmlspecialchars($t('footer_votes')) ?></span>
             <strong style="font-size:18px;color:var(--sb-primary);" id="sb-view-votes">0</strong>
-            <button class="sb-btn-cancel" onclick="sbCloseViewModal()" style="margin-left:auto;">Fechar</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL VISUALIZAÇÃO DE CARD -->
-<div class="sb-view-modal-overlay" id="sb-view-modal">
-    <div class="sb-view-modal" role="dialog" aria-modal="true">
-        <div class="sb-view-modal-header">
-            <h2 id="sb-view-title">Título</h2>
-            <button class="sb-modal-close" onclick="sbCloseViewModal()" aria-label="Fechar">✕</button>
-        </div>
-        <div class="sb-view-modal-body">
-            <div class="sb-view-modal-meta">
-                <div class="sb-avatar" id="sb-view-avatar">?</div>
-                <div>
-                    <div style="font-size:13px;font-weight:600;" id="sb-view-author"></div>
-                    <div style="font-size:11px;color:var(--sb-muted);" id="sb-view-date"></div>
-                </div>
-            </div>
-            <div class="sb-view-modal-desc" id="sb-view-desc"></div>
-            <div class="sb-view-modal-tags" id="sb-view-tags"></div>
-        </div>
-        <div class="sb-view-modal-footer">
-            <span style="font-size:13px;color:var(--sb-muted);">Votos:</span>
-            <strong style="font-size:18px;color:var(--sb-primary);" id="sb-view-votes">0</strong>
-            <button class="sb-btn-cancel" onclick="sbCloseViewModal()" style="margin-left:auto;">Fechar</button>
+            <button class="sb-btn-cancel" onclick="sbCloseViewModal()" style="margin-left:auto;"><?= htmlspecialchars($t('btn_close')) ?></button>
         </div>
     </div>
 </div>
@@ -840,29 +820,29 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
 <div class="sb-modal-overlay" id="sb-modal">
     <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="sb-modal-title">
         <div class="sb-modal-header">
-            <h2 id="sb-modal-title">💡 Nova Sugestão</h2>
-            <button class="sb-modal-close" onclick="sbCloseModal()" aria-label="Fechar">✕</button>
+            <h2 id="sb-modal-title"><?= htmlspecialchars($t('modal_new_title')) ?></h2>
+            <button class="sb-modal-close" onclick="sbCloseModal()" aria-label="<?= htmlspecialchars($t('aria_close')) ?>">✕</button>
         </div>
         <div class="sb-modal-body">
             <div class="sb-field">
-                <label for="sb-title">Título <span class="req">*</span></label>
-                <input type="text" id="sb-title" class="sb-input" placeholder="Ex: Adicionar filtro por data no relatório de alertas" maxlength="200">
+                <label for="sb-title"><?= htmlspecialchars($t('field_title_label')) ?> <span class="req">*</span></label>
+                <input type="text" id="sb-title" class="sb-input" placeholder="<?= htmlspecialchars($t('placeholder_title')) ?>" maxlength="200">
             </div>
             <div class="sb-field">
-                <label for="sb-desc">Descrição</label>
-                <textarea id="sb-desc" class="sb-textarea" placeholder="Descreva sua ideia em detalhes: o problema que resolve, como poderia funcionar, etc."></textarea>
+                <label for="sb-desc"><?= htmlspecialchars($t('field_description_label')) ?></label>
+                <textarea id="sb-desc" class="sb-textarea" placeholder="<?= htmlspecialchars($t('placeholder_description')) ?>"></textarea>
             </div>
             <div class="sb-field">
-                <label for="sb-tags">Tags</label>
-                <input type="text" id="sb-tags" class="sb-input" placeholder="dashboard, relatório, filtro" maxlength="300">
-                <div class="sb-field-hint">Separe as tags por vírgula. Ex: dashboard, alertas, performance</div>
+                <label for="sb-tags"><?= htmlspecialchars($t('field_tags_label')) ?></label>
+                <input type="text" id="sb-tags" class="sb-input" placeholder="<?= htmlspecialchars($t('placeholder_tags')) ?>" maxlength="300">
+                <div class="sb-field-hint"><?= htmlspecialchars($t('hint_tags')) ?></div>
             </div>
         </div>
         <div class="sb-modal-footer">
-            <button class="sb-btn-cancel" onclick="sbCloseModal()">Cancelar</button>
+            <button class="sb-btn-cancel" onclick="sbCloseModal()"><?= htmlspecialchars($t('btn_cancel')) ?></button>
             <button class="sb-btn-submit" id="sb-submit-btn" onclick="sbSave()">
                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-                Publicar Sugestão
+                <?= htmlspecialchars($t('btn_publish')) ?>
             </button>
         </div>
     </div>
@@ -874,6 +854,26 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
 <script>
 (function() {
     'use strict';
+
+    var I18N = <?= json_encode([
+        'msg_title_required'    => $t('msg_title_required'),
+        'btn_publishing'        => $t('btn_publishing'),
+        'btn_publish'           => $t('btn_publish'),
+        'msg_published_success' => $t('msg_published_success'),
+        'msg_save_error'        => $t('msg_save_error'),
+        'msg_connection_error'  => $t('msg_connection_error'),
+        'btn_voted'             => $t('btn_voted'),
+        'btn_vote'              => $t('btn_vote'),
+        'title_remove_vote'     => $t('title_remove_vote'),
+        'title_vote_idea'       => $t('title_vote_idea'),
+        'msg_vote_registered'   => $t('msg_vote_registered'),
+        'msg_vote_removed'      => $t('msg_vote_removed'),
+        'msg_vote_error'        => $t('msg_vote_error'),
+        'confirm_delete'        => $t('confirm_delete'),
+        'msg_deleted'           => $t('msg_deleted'),
+        'err_delete'            => $t('err_delete'),
+        'no_description'       => $t('no_description'),
+    ], JSON_UNESCAPED_UNICODE) ?>;
 
     var currentSearch = <?= json_encode($data['search'] ?? '') ?>;
     var currentTag    = <?= json_encode($data['activeTag'] ?? '') ?>;
@@ -925,14 +925,14 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
         var tags  = document.getElementById('sb-tags').value.trim();
 
         if (!title) {
-            sbToast('O título é obrigatório.', 'error');
+            sbToast(I18N.msg_title_required, 'error');
             document.getElementById('sb-title').focus();
             return;
         }
 
         var btn = document.getElementById('sb-submit-btn');
         btn.disabled = true;
-        btn.textContent = 'Publicando...';
+        btn.textContent = I18N.btn_publishing;
 
         var body = 'title='       + encodeURIComponent(title) +
                    '&description=' + encodeURIComponent(desc) +
@@ -946,19 +946,19 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.success) {
-                sbToast('Sugestão publicada com sucesso! 🎉', 'success');
+                sbToast(I18N.msg_published_success, 'success');
                 sbCloseModal();
                 setTimeout(function() { sbReload(); }, 900);
             } else {
-                sbToast(data.error || 'Erro ao salvar.', 'error');
+                sbToast(data.error || I18N.msg_save_error, 'error');
                 btn.disabled = false;
-                btn.textContent = 'Publicar Sugestão';
+                btn.textContent = I18N.btn_publish;
             }
         })
         .catch(function() {
-            sbToast('Erro de conexão.', 'error');
+            sbToast(I18N.msg_connection_error, 'error');
             btn.disabled = false;
-            btn.textContent = 'Publicar Sugestão';
+            btn.textContent = I18N.btn_publish;
         });
     };
 
@@ -976,14 +976,14 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
                 var cnt = document.getElementById('sb-vc-'      + sid);
                 if (data.voted) {
                     btn.classList.add('voted');
-                    btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg> Votou';
-                    btn.title = 'Remover voto';
-                    sbToast('Voto registrado! 👍', 'success');
+                    btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg> ' + I18N.btn_voted;
+                    btn.title = I18N.title_remove_vote;
+                    sbToast(I18N.msg_vote_registered, 'success');
                 } else {
                     btn.classList.remove('voted');
-                    btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg> Votar';
-                    btn.title = 'Votar nesta ideia';
-                    sbToast('Voto removido.', 'success');
+                    btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg> ' + I18N.btn_vote;
+                    btn.title = I18N.title_vote_idea;
+                    sbToast(I18N.msg_vote_removed, 'success');
                 }
                 cnt.textContent = data.voteCount;
                 // Atualiza stats bar de votos totais
@@ -993,15 +993,15 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
                 var statVotes = document.querySelectorAll('.sb-stat strong');
                 if (statVotes[1]) statVotes[1].textContent = total;
             } else {
-                sbToast(data.error || 'Erro ao votar.', 'error');
+                sbToast(data.error || I18N.msg_vote_error, 'error');
             }
         })
-        .catch(function() { sbToast('Erro de conexão.', 'error'); });
+        .catch(function() { sbToast(I18N.msg_connection_error, 'error'); });
     };
 
     // ---- Excluir ----
     window.sbDelete = function(sid) {
-        if (!confirm('Tem certeza que deseja excluir esta sugestão? Esta ação não pode ser desfeita.')) return;
+        if (!confirm(I18N.confirm_delete)) return;
 
         fetch('zabbix.php?action=suggestion.box.delete', {
             method:  'POST',
@@ -1018,12 +1018,12 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
                     card.style.transform  = 'scale(.95)';
                     setTimeout(function() { card.remove(); }, 300);
                 }
-                sbToast('Sugestão excluída.', 'success');
+                sbToast(I18N.msg_deleted, 'success');
             } else {
-                sbToast(data.error || 'Erro ao excluir.', 'error');
+                sbToast(data.error || I18N.err_delete, 'error');
             }
         })
-        .catch(function() { sbToast('Erro de conexão.', 'error'); });
+        .catch(function() { sbToast(I18N.msg_connection_error, 'error'); });
     };
 
     // ---- Filtro por tag ----
@@ -1065,7 +1065,7 @@ $currentUserId = (int)($currentUser['userid'] ?? 0);
         if (!card) return;
 
         document.getElementById('sb-view-title').textContent = card.title;
-        document.getElementById('sb-view-desc').textContent = card.desc || 'Sem descrição.';
+        document.getElementById('sb-view-desc').textContent = card.desc || I18N.no_description;
         document.getElementById('sb-view-author').textContent = card.author;
         document.getElementById('sb-view-date').textContent = card.date;
         document.getElementById('sb-view-votes').textContent = document.getElementById('sb-vc-' + sid) ? document.getElementById('sb-vc-' + sid).textContent : card.votes;

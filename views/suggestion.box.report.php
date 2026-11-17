@@ -4,10 +4,16 @@
  * Relatório de sugestões mais votadas — apenas Super Admin.
  */
 
+require_once dirname(__DIR__) . '/lib/I18n.php';
+
+use Modules\SuggestionBox\Lib\I18n;
+
 $suggestions       = $data['suggestions']       ?? [];
 $limit             = (int)($data['limit']             ?? 20);
 $total_suggestions = (int)($data['total_suggestions'] ?? 0);
 $total_votes       = (int)($data['total_votes']       ?? 0);
+
+$t = static fn(string $key): string => I18n::t($key);
 ?>
 
 <style>
@@ -244,63 +250,63 @@ $total_votes       = (int)($data['total_votes']       ?? 0);
     <div class="rp-header">
         <div>
             <h1>
-                📊 Relatório de Sugestões
+                <?= htmlspecialchars($t('report_title')) ?>
             </h1>
-            <p>Visão consolidada das ideias mais votadas pela equipe.</p>
+            <p><?= htmlspecialchars($t('report_subtitle')) ?></p>
         </div>
-        <span class="rp-badge-admin">⚡ Super Admin</span>
+        <span class="rp-badge-admin"><?= htmlspecialchars($t('badge_super_admin')) ?></span>
     </div>
 
     <!-- STATS -->
     <div class="rp-stats">
         <div class="rp-stat-card">
             <div class="rp-stat-val"><?= $total_suggestions ?></div>
-            <div class="rp-stat-lbl">Sugestões totais</div>
+            <div class="rp-stat-lbl"><?= htmlspecialchars($t('stat_total_suggestions')) ?></div>
         </div>
         <div class="rp-stat-card">
             <div class="rp-stat-val"><?= $total_votes ?></div>
-            <div class="rp-stat-lbl">Votos registrados</div>
+            <div class="rp-stat-lbl"><?= htmlspecialchars($t('stat_total_votes')) ?></div>
         </div>
         <div class="rp-stat-card">
             <div class="rp-stat-val"><?= $total_suggestions > 0 ? round($total_votes / $total_suggestions, 1) : 0 ?></div>
-            <div class="rp-stat-lbl">Média de votos</div>
+            <div class="rp-stat-lbl"><?= htmlspecialchars($t('stat_avg_votes')) ?></div>
         </div>
         <div class="rp-stat-card">
             <div class="rp-stat-val"><?= count($suggestions) ?></div>
-            <div class="rp-stat-lbl">Exibindo agora</div>
+            <div class="rp-stat-lbl"><?= htmlspecialchars($t('stat_showing_now')) ?></div>
         </div>
     </div>
 
     <!-- FILTRO -->
     <div class="rp-filter-bar">
-        <label>Exibir top:</label>
+        <label><?= htmlspecialchars($t('label_show_top')) ?></label>
         <select class="rp-limit-select" id="rp-limit-sel">
             <?php foreach ([10, 20, 50, 100] as $lv): ?>
-            <option value="<?= $lv ?>" <?= $limit === $lv ? 'selected' : '' ?>><?= $lv ?> sugestões</option>
+            <option value="<?= $lv ?>" <?= $limit === $lv ? 'selected' : '' ?>><?= $lv ?> <?= htmlspecialchars($t('option_suggestions_suffix')) ?></option>
             <?php endforeach; ?>
         </select>
-        <span style="color:var(--rp-muted)">ordenadas por votos</span>
+        <span style="color:var(--rp-muted)"><?= htmlspecialchars($t('sorted_by_votes')) ?></span>
         <button class="rp-btn-export" onclick="rpExportCSV()">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            Exportar CSV
+            <?= htmlspecialchars($t('btn_export_csv')) ?>
         </button>
     </div>
 
     <!-- TABELA -->
     <div class="rp-table-wrap">
         <?php if (empty($suggestions)): ?>
-        <div class="rp-empty">Nenhuma sugestão cadastrada ainda.</div>
+        <div class="rp-empty"><?= htmlspecialchars($t('report_empty')) ?></div>
         <?php else: ?>
         <table class="rp-table" id="rp-table">
             <thead>
                 <tr>
                     <th style="width:52px">#</th>
-                    <th>Sugestão</th>
-                    <th style="width:180px">Votos</th>
-                    <th style="width:140px">Autor</th>
-                    <th style="width:100px">Data</th>
+                    <th><?= htmlspecialchars($t('th_suggestion')) ?></th>
+                    <th style="width:180px"><?= htmlspecialchars($t('th_votes')) ?></th>
+                    <th style="width:140px"><?= htmlspecialchars($t('th_author')) ?></th>
+                    <th style="width:100px"><?= htmlspecialchars($t('th_date')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -358,12 +364,20 @@ $total_votes       = (int)($data['total_votes']       ?? 0);
 
     // ---- Mudar limite ----
     document.getElementById('rp-limit-sel').addEventListener('change', function() {
-        window.location.href = 'suggestion.box.report?limit=' + encodeURIComponent(this.value);
+        window.location.href = 'zabbix.php?action=suggestion.box.report&limit=' + encodeURIComponent(this.value);
     });
 
     // ---- Exportar CSV ----
     window.rpExportCSV = function() {
-        var rows = [['#', 'Título', 'Descrição', 'Tags', 'Votos', 'Autor', 'Data']];
+        var rows = [[
+            '#',
+            <?= json_encode($t('csv_header_title'), JSON_UNESCAPED_UNICODE) ?>,
+            <?= json_encode($t('csv_header_description'), JSON_UNESCAPED_UNICODE) ?>,
+            <?= json_encode($t('csv_header_tags'), JSON_UNESCAPED_UNICODE) ?>,
+            <?= json_encode($t('csv_header_votes'), JSON_UNESCAPED_UNICODE) ?>,
+            <?= json_encode($t('csv_header_author'), JSON_UNESCAPED_UNICODE) ?>,
+            <?= json_encode($t('csv_header_date'), JSON_UNESCAPED_UNICODE) ?>
+        ]];
 
         var data = <?= json_encode(array_map(function($sug) {
             return [

@@ -1,21 +1,25 @@
 <?php
 namespace Modules\SuggestionBox;
 
+require_once __DIR__ . '/lib/I18n.php';
+
 use Zabbix\Core\CModule;
 use APP;
 use CMenuItem;
 use CWebUser;
+use Modules\SuggestionBox\Lib\I18n;
 
 class Module extends CModule {
 
     public function init(): void {
         // Guard umbrella Informativos
         if (defined('ZBX_INFORMATIVOS_ACTIVE') && ZBX_INFORMATIVOS_ACTIVE === true) { return; }
-        // Menu Serviços → Suggestion Box para todos os usuários
+
+        // Menu Serviços → Suggestion Box / Central de Idéias para todos os usuários
         APP::Component()->get('menu.main')
             ->findOrAdd(_('Services'))
             ->getSubmenu()
-            ->add((new CMenuItem(_('Suggestion Box')))
+            ->add((new CMenuItem(I18n::t('menu_suggestion_box')))
                 ->setAction('suggestion.box.list')
             );
 
@@ -29,7 +33,7 @@ class Module extends CModule {
                 APP::Component()->get('menu.main')
                     ->findOrAdd(_('Administration'))
                     ->getSubmenu()
-                    ->add((new CMenuItem(_('Suggestions Report')))
+                    ->add((new CMenuItem(I18n::t('menu_suggestions_report')))
                         ->setAction('suggestion.box.report')
                     );
             }

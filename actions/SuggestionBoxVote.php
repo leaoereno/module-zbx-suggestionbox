@@ -1,9 +1,12 @@
 <?php
 namespace Modules\SuggestionBox\Actions;
 
+require_once dirname(__DIR__) . '/lib/I18n.php';
+
 use CController,
     CControllerResponseData,
     CWebUser;
+use Modules\SuggestionBox\Lib\I18n;
 
 class SuggestionBoxVote extends CController {
 
@@ -29,7 +32,7 @@ class SuggestionBoxVote extends CController {
         ));
         if (!$sug) {
             $this->setResponse(new CControllerResponseData([
-                'main_block' => json_encode(['success' => false, 'error' => 'Sugestão não encontrada.'])
+                'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_suggestion_not_found')])
             ]));
             return;
         }
@@ -67,7 +70,7 @@ class SuggestionBoxVote extends CController {
                 'success'   => $ok,
                 'voted'     => $voted,
                 'voteCount' => $voteCount,
-                'error'     => $ok ? null : 'Erro ao registrar voto.',
+                'error'     => $ok ? null : I18n::t('err_vote_register'),
             ])
         ]));
     }

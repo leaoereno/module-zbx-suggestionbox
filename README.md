@@ -3,7 +3,7 @@
 Módulo de Caixa de Sugestões para Zabbix 7.0 LTS. Permite que usuários logados criem e votem em ideias/sugestões de melhorias, facilitando a priorização do que será desenvolvido.
 
 **Autor:** Rafael Leão
-**Versão:** 1.0.0  
+**Versão:** 1.1.0
 **Repositório:** https://github.com/leaoereno/module-zbx-suggestion-box
 
 ---
@@ -20,6 +20,7 @@ Módulo de Caixa de Sugestões para Zabbix 7.0 LTS. Permite que usuários logado
 - ✅ Relatório de mais votados (Super Admin)
 - ✅ Export CSV do relatório
 - ✅ UX/UI responsivo e moderno
+- ✅ Bilíngue (PT-BR/EN): segue o idioma configurado pelo usuário no Zabbix. Em português, o módulo se chama **Central de Idéias**
 
 ---
 
@@ -31,6 +32,8 @@ module-zbx-suggestion-box/
 ├── Module.php
 ├── install.sql
 ├── deploy.sh
+├── lib/
+│   └── I18n.php                  ← Traduções PT-BR/EN (segue o idioma do usuário no Zabbix)
 ├── actions/
 │   ├── SuggestionBoxList.php     ← Página principal
 │   ├── SuggestionBoxSave.php     ← Salvar sugestão (JSON)
@@ -81,10 +84,12 @@ chmod +x deploy.sh
 
 ## Menu
 
-| Local no menu | Action | Acesso |
-|---|---|---|
-| **Serviços → Suggestion Box** | `suggestion.box.list` | Todos os usuários |
-| **Administration → Suggestions Report** | `suggestion.box.report` | Super Admin apenas |
+| Local no menu | Action | Acesso | Rótulo PT-BR |
+|---|---|---|---|
+| **Serviços → Suggestion Box** | `suggestion.box.list` | Todos os usuários | Central de Idéias |
+| **Administration → Suggestions Report** | `suggestion.box.report` | Super Admin apenas | Relatório da Central de Idéias |
+
+O item sempre fica sob **Serviços** (nunca sob Monitoramento) — a posição é fixa no `Module.php`, independente do idioma.
 
 ---
 

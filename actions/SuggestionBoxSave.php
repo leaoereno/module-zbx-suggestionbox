@@ -1,9 +1,12 @@
 <?php
 namespace Modules\SuggestionBox\Actions;
 
+require_once dirname(__DIR__) . '/lib/I18n.php';
+
 use CController,
     CControllerResponseData,
     CWebUser;
+use Modules\SuggestionBox\Lib\I18n;
 
 class SuggestionBoxSave extends CController {
 
@@ -32,7 +35,7 @@ class SuggestionBoxSave extends CController {
 
         if ($title === '') {
             $this->setResponse(new CControllerResponseData([
-                'main_block' => json_encode(['success' => false, 'error' => 'O título é obrigatório.'])
+                'main_block' => json_encode(['success' => false, 'error' => I18n::t('msg_title_required')])
             ]));
             return;
         }
@@ -70,7 +73,7 @@ class SuggestionBoxSave extends CController {
             'main_block' => json_encode([
                 'success'      => $ok,
                 'suggestionid' => $ok ? $newId : null,
-                'error'        => $ok ? null : 'Erro ao salvar sugestão.',
+                'error'        => $ok ? null : I18n::t('err_save_suggestion'),
             ])
         ]));
     }
