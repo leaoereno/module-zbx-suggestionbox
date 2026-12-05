@@ -44,25 +44,26 @@ class SuggestionBoxSave extends CController {
         }
 
         if ($isEdit) {
-            // Apenas Super Admin pode editar sugestões existentes.
-            $currentUser = \DBfetch(\DBselect(
-                'SELECT r.type FROM users u JOIN role r ON r.roleid=u.roleid WHERE u.userid=' . $userid
-            ));
-            $isSuperAdmin = $currentUser && (int)$currentUser['type'] === 3;
-
-            if (!$isSuperAdmin) {
-                $this->setResponse(new CControllerResponseData([
-                    'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_no_permission')])
-                ]));
-                return;
-            }
-
+            // Super Admin pode editar qualquer sugestão; o autor pode editar a própria.
             $sug = \DBfetch(\DBselect(
-                'SELECT suggestionid FROM zbx_suggestions WHERE suggestionid=' . $suggestionid
+                'SELECT suggestionid, userid FROM zbx_suggestions WHERE suggestionid=' . $suggestionid
             ));
             if (!$sug) {
                 $this->setResponse(new CControllerResponseData([
                     'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_suggestion_not_found')])
+                ]));
+                return;
+            }
+
+            $currentUser = \DBfetch(\DBselect(
+                'SELECT r.type FROM users u JOIN role r ON r.roleid=u.roleid WHERE u.userid=' . $userid
+            ));
+            $isSuperAdmin = $currentUser && (int)$currentUser['type'] === 3;
+            $isAuthor     = (int)$sug['userid'] === $userid;
+
+            if (!$isSuperAdmin && !$isAuthor) {
+                $this->setResponse(new CControllerResponseData([
+                    'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_no_permission')])
                 ]));
                 return;
             }

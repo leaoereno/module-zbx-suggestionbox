@@ -16,7 +16,7 @@ Módulo de Caixa de Sugestões para Zabbix 7.0 LTS. Permite que usuários logado
 - ✅ Busca em tempo real por título/descrição
 - ✅ Filtro por tag (pill clicável)
 - ✅ Ordenação: mais votados / mais recentes
-- ✅ Apenas Super Admin pode editar ou excluir sugestões
+- ✅ Super Admin edita/exclui qualquer sugestão; o autor pode editar a própria (exclusão é só Super Admin)
 - ✅ Relatório de mais votados (Super Admin)
 - ✅ Export CSV do relatório
 - ✅ UX/UI responsivo e moderno

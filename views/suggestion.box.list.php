@@ -733,7 +733,7 @@ $t = static fn(string $key): string => I18n::t($key);
             $initials = strtoupper(mb_substr($sug['name'] ?? $sug['username'], 0, 1) . mb_substr($sug['surname'] ?? '', 0, 1));
             $isOwner = (int)$sug['userid'] === $currentUserId;
             $canDelete = $isSuperAdmin;
-            $canEdit = $isSuperAdmin;
+            $canEdit = $isSuperAdmin || $isOwner;
             $voteCount = (int)$sug['vote_count'];
             $userVoted = (bool)$sug['user_voted'];
             $date = date('d/m/Y', strtotime($sug['created_at']));
