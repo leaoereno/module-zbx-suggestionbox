@@ -41,9 +41,8 @@ class SuggestionBoxDelete extends CController {
             'SELECT r.type FROM users u JOIN role r ON r.roleid=u.roleid WHERE u.userid=' . $userid
         ));
         $isSuperAdmin = $currentUser && (int)$currentUser['type'] === 3;
-        $isAuthor     = (int)$sug['userid'] === $userid;
 
-        if (!$isAuthor && !$isSuperAdmin) {
+        if (!$isSuperAdmin) {
             $this->setResponse(new CControllerResponseData([
                 'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_no_permission')])
             ]));

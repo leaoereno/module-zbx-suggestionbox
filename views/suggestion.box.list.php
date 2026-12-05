@@ -449,20 +449,23 @@ $t = static fn(string $key): string => I18n::t($key);
     text-align: left;
 }
 
-.sb-card-actions { margin-left: auto; }
-.sb-btn-delete {
+.sb-card-actions { margin-left: auto; display: flex; gap: 4px; }
+.sb-btn-delete, .sb-btn-edit {
     background: none;
     border: 1.5px solid transparent;
     border-radius: var(--sb-radius-sm);
     padding: 6px 8px;
     cursor: pointer;
-    color: #dc2626;
     display: inline-flex;
     align-items: center;
     transition: all var(--sb-transition);
 }
+.sb-btn-delete { color: #dc2626; }
 .sb-btn-delete:hover { border-color: #dc2626; background: #fef2f2; }
 .sb-btn-delete svg { width: 15px; height: 15px; }
+.sb-btn-edit { color: var(--sb-primary); }
+.sb-btn-edit:hover { border-color: var(--sb-primary); background: var(--sb-primary-soft); }
+.sb-btn-edit svg { width: 15px; height: 15px; }
 
 /* ---- MODAL NOVA SUGESTÃO ---- */
 .sb-modal-overlay {
@@ -730,6 +733,7 @@ $t = static fn(string $key): string => I18n::t($key);
             $initials = strtoupper(mb_substr($sug['name'] ?? $sug['username'], 0, 1) . mb_substr($sug['surname'] ?? '', 0, 1));
             $isOwner = (int)$sug['userid'] === $currentUserId;
             $canDelete = $isSuperAdmin;
+            $canEdit = $isSuperAdmin;
             $voteCount = (int)$sug['vote_count'];
             $userVoted = (bool)$sug['user_voted'];
             $date = date('d/m/Y', strtotime($sug['created_at']));
@@ -772,14 +776,24 @@ $t = static fn(string $key): string => I18n::t($key);
                     <div class="sb-vote-count" id="sb-vc-<?= $sid ?>"><?= $voteCount ?></div>
                     <div class="sb-vote-label"><?= htmlspecialchars($voteCount === 1 ? $t('vote_singular') : $t('vote_plural')) ?></div>
                 </div>
-                <?php if ($canDelete): ?>
+                <?php if ($canEdit || $canDelete): ?>
                 <div class="sb-card-actions">
+                    <?php if ($canEdit): ?>
+                    <button class="sb-btn-edit" onclick="sbEditOpen(<?= $sid ?>)" title="<?= htmlspecialchars($t('title_edit_suggestion')) ?>">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    </button>
+                    <?php endif; ?>
+                    <?php if ($canDelete): ?>
                     <button class="sb-btn-delete" onclick="sbDelete(<?= $sid ?>)" title="<?= htmlspecialchars($t('title_delete_suggestion')) ?>">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                             <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
                         </svg>
                     </button>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
             </div>
@@ -860,8 +874,13 @@ $t = static fn(string $key): string => I18n::t($key);
         'btn_publishing'        => $t('btn_publishing'),
         'btn_publish'           => $t('btn_publish'),
         'msg_published_success' => $t('msg_published_success'),
+        'msg_updated_success'   => $t('msg_updated_success'),
         'msg_save_error'        => $t('msg_save_error'),
         'msg_connection_error'  => $t('msg_connection_error'),
+        'modal_new_title'       => $t('modal_new_title'),
+        'modal_edit_title'      => $t('modal_edit_title'),
+        'btn_save_changes'      => $t('btn_save_changes'),
+        'btn_saving_changes'    => $t('btn_saving_changes'),
         'btn_voted'             => $t('btn_voted'),
         'btn_vote'              => $t('btn_vote'),
         'title_remove_vote'     => $t('title_remove_vote'),
@@ -901,16 +920,38 @@ $t = static fn(string $key): string => I18n::t($key);
     }
 
     // ---- Modal ----
+    var sbEditingId = null;
+
     window.sbOpenModal = function() {
+        sbEditingId = null;
+        document.getElementById('sb-modal-title').textContent = I18N.modal_new_title;
+        document.getElementById('sb-submit-btn').textContent = I18N.btn_publish;
         document.getElementById('sb-modal').classList.add('open');
         document.getElementById('sb-title').focus();
     };
+
+    window.sbEditOpen = function(sid) {
+        var card = sbCardsData.find(function(c) { return c.id === sid; });
+        if (!card) return;
+        sbEditingId = sid;
+        document.getElementById('sb-title').value = card.title;
+        document.getElementById('sb-desc').value  = card.desc || '';
+        document.getElementById('sb-tags').value  = (card.tags || []).join(', ');
+        document.getElementById('sb-modal-title').textContent = I18N.modal_edit_title;
+        document.getElementById('sb-submit-btn').textContent = I18N.btn_save_changes;
+        document.getElementById('sb-modal').classList.add('open');
+        document.getElementById('sb-title').focus();
+    };
+
     window.sbCloseModal = function() {
         document.getElementById('sb-modal').classList.remove('open');
         document.getElementById('sb-title').value = '';
         document.getElementById('sb-desc').value  = '';
         document.getElementById('sb-tags').value  = '';
         document.getElementById('sb-submit-btn').disabled = false;
+        document.getElementById('sb-modal-title').textContent = I18N.modal_new_title;
+        document.getElementById('sb-submit-btn').textContent = I18N.btn_publish;
+        sbEditingId = null;
     };
 
     // Fechar ao clicar no overlay
@@ -930,13 +971,15 @@ $t = static fn(string $key): string => I18n::t($key);
             return;
         }
 
+        var isEdit = !!sbEditingId;
         var btn = document.getElementById('sb-submit-btn');
         btn.disabled = true;
-        btn.textContent = I18N.btn_publishing;
+        btn.textContent = isEdit ? I18N.btn_saving_changes : I18N.btn_publishing;
 
         var body = 'title='       + encodeURIComponent(title) +
                    '&description=' + encodeURIComponent(desc) +
                    '&tags='        + encodeURIComponent(tags);
+        if (isEdit) body += '&suggestionid=' + sbEditingId;
 
         fetch('zabbix.php?action=suggestion.box.save', {
             method:  'POST',
@@ -946,19 +989,19 @@ $t = static fn(string $key): string => I18n::t($key);
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.success) {
-                sbToast(I18N.msg_published_success, 'success');
+                sbToast(isEdit ? I18N.msg_updated_success : I18N.msg_published_success, 'success');
                 sbCloseModal();
                 setTimeout(function() { sbReload(); }, 900);
             } else {
                 sbToast(data.error || I18N.msg_save_error, 'error');
                 btn.disabled = false;
-                btn.textContent = I18N.btn_publish;
+                btn.textContent = isEdit ? I18N.btn_save_changes : I18N.btn_publish;
             }
         })
         .catch(function() {
             sbToast(I18N.msg_connection_error, 'error');
             btn.disabled = false;
-            btn.textContent = I18N.btn_publish;
+            btn.textContent = isEdit ? I18N.btn_save_changes : I18N.btn_publish;
         });
     };
 
@@ -1059,7 +1102,7 @@ $t = static fn(string $key): string => I18n::t($key);
     ]; }, $suggestions)) ?>;
 
     window.sbViewCard = function(sid, e) {
-        if (e.target.closest('.sb-vote-btn, .sb-btn-delete, .sb-card-footer, a, button')) return;
+        if (e.target.closest('.sb-vote-btn, .sb-btn-delete, .sb-btn-edit, .sb-card-footer, a, button')) return;
 
         var card = sbCardsData.find(function(c) { return c.id === sid; });
         if (!card) return;

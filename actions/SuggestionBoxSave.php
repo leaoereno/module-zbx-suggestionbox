@@ -16,9 +16,10 @@ class SuggestionBoxSave extends CController {
 
     protected function checkInput(): bool {
         $fields = [
-            'title'       => 'required|string',
-            'description' => 'string',
-            'tags'        => 'string',
+            'suggestionid' => 'int32',
+            'title'        => 'required|string',
+            'description'  => 'string',
+            'tags'         => 'string',
         ];
         return $this->validateInput($fields);
     }
@@ -28,10 +29,12 @@ class SuggestionBoxSave extends CController {
     }
 
     protected function doAction(): void {
-        $userid      = (int) CWebUser::$data['userid'];
-        $title       = trim($this->getInput('title', ''));
-        $description = trim($this->getInput('description', ''));
-        $tagsRaw     = trim($this->getInput('tags', ''));
+        $userid       = (int) CWebUser::$data['userid'];
+        $suggestionid = (int) $this->getInput('suggestionid', 0);
+        $title        = trim($this->getInput('title', ''));
+        $description  = trim($this->getInput('description', ''));
+        $tagsRaw      = trim($this->getInput('tags', ''));
+        $isEdit       = $suggestionid > 0;
 
         if ($title === '') {
             $this->setResponse(new CControllerResponseData([
@@ -40,18 +43,53 @@ class SuggestionBoxSave extends CController {
             return;
         }
 
+        if ($isEdit) {
+            // Apenas Super Admin pode editar sugestões existentes.
+            $currentUser = \DBfetch(\DBselect(
+                'SELECT r.type FROM users u JOIN role r ON r.roleid=u.roleid WHERE u.userid=' . $userid
+            ));
+            $isSuperAdmin = $currentUser && (int)$currentUser['type'] === 3;
+
+            if (!$isSuperAdmin) {
+                $this->setResponse(new CControllerResponseData([
+                    'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_no_permission')])
+                ]));
+                return;
+            }
+
+            $sug = \DBfetch(\DBselect(
+                'SELECT suggestionid FROM zbx_suggestions WHERE suggestionid=' . $suggestionid
+            ));
+            if (!$sug) {
+                $this->setResponse(new CControllerResponseData([
+                    'main_block' => json_encode(['success' => false, 'error' => I18n::t('err_suggestion_not_found')])
+                ]));
+                return;
+            }
+        }
+
         \DBstart();
         $ok = true;
 
-        $row = \DBfetch(\DBselect('SELECT MAX(suggestionid) AS maxid FROM zbx_suggestions'));
-        $newId = ($row && $row['maxid'] !== null) ? (int)$row['maxid'] + 1 : 1;
+        if ($isEdit) {
+            $newId = $suggestionid;
+            $ok = $ok && \DBexecute(
+                'UPDATE zbx_suggestions SET title=' . zbx_dbstr($title) .
+                ', description=' . zbx_dbstr($description) .
+                ' WHERE suggestionid=' . $newId
+            );
+            $ok = $ok && \DBexecute('DELETE FROM zbx_suggestion_tags WHERE suggestionid=' . $newId);
+        } else {
+            $row = \DBfetch(\DBselect('SELECT MAX(suggestionid) AS maxid FROM zbx_suggestions'));
+            $newId = ($row && $row['maxid'] !== null) ? (int)$row['maxid'] + 1 : 1;
 
-        $ok = $ok && \DBexecute(
-            'INSERT INTO zbx_suggestions (suggestionid, userid, title, description, created_at)' .
-            ' VALUES (' . $newId . ',' . $userid . ',' .
-            zbx_dbstr($title) . ',' . zbx_dbstr($description) . ',' .
-            zbx_dbstr(date('Y-m-d H:i:s')) . ')'
-        );
+            $ok = $ok && \DBexecute(
+                'INSERT INTO zbx_suggestions (suggestionid, userid, title, description, created_at)' .
+                ' VALUES (' . $newId . ',' . $userid . ',' .
+                zbx_dbstr($title) . ',' . zbx_dbstr($description) . ',' .
+                zbx_dbstr(date('Y-m-d H:i:s')) . ')'
+            );
+        }
 
         if ($ok && $tagsRaw !== '') {
             $tags = array_unique(array_filter(array_map('trim', explode(',', $tagsRaw))));
@@ -73,7 +111,8 @@ class SuggestionBoxSave extends CController {
             'main_block' => json_encode([
                 'success'      => $ok,
                 'suggestionid' => $ok ? $newId : null,
-                'error'        => $ok ? null : I18n::t('err_save_suggestion'),
+                'editing'      => $isEdit,
+                'error'        => $ok ? null : ($isEdit ? I18n::t('err_update_suggestion') : I18n::t('err_save_suggestion')),
             ])
         ]));
     }

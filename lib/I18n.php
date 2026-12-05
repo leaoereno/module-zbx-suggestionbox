@@ -50,6 +50,7 @@ final class I18n {
             'vote_singular'            => 'vote',
             'vote_plural'              => 'votes',
             'title_delete_suggestion'  => 'Delete suggestion',
+            'title_edit_suggestion'    => 'Edit suggestion',
             'aria_close'               => 'Close',
             'no_description'          => 'No description.',
 
@@ -59,6 +60,7 @@ final class I18n {
 
             // List view — new suggestion modal
             'modal_new_title'          => '💡 New Suggestion',
+            'modal_edit_title'         => '✏️ Edit Suggestion',
             'field_title_label'        => 'Title',
             'placeholder_title'        => 'e.g.: Add a date filter to the alerts report',
             'field_description_label'  => 'Description',
@@ -69,10 +71,13 @@ final class I18n {
             'btn_cancel'               => 'Cancel',
             'btn_publish'              => 'Publish Suggestion',
             'btn_publishing'           => 'Publishing...',
+            'btn_save_changes'         => 'Save Changes',
+            'btn_saving_changes'       => 'Saving...',
 
             // List view — toasts / confirms
             'msg_title_required'       => 'Title is required.',
             'msg_published_success'    => 'Suggestion published successfully! 🎉',
+            'msg_updated_success'      => 'Suggestion updated successfully! ✅',
             'msg_save_error'           => 'Error saving.',
             'msg_connection_error'     => 'Connection error.',
             'msg_vote_registered'      => 'Vote recorded! 👍',
@@ -107,6 +112,7 @@ final class I18n {
 
             // Backend errors (shared between actions and views)
             'err_save_suggestion'      => 'Error saving suggestion.',
+            'err_update_suggestion'    => 'Error updating suggestion.',
             'err_suggestion_not_found' => 'Suggestion not found.',
             'err_vote_register'        => 'Error registering vote.',
             'err_no_permission'        => 'No permission.',
@@ -148,6 +154,7 @@ final class I18n {
             'vote_singular'            => 'voto',
             'vote_plural'              => 'votos',
             'title_delete_suggestion'  => 'Excluir sugestão',
+            'title_edit_suggestion'    => 'Editar sugestão',
             'aria_close'               => 'Fechar',
             'no_description'          => 'Sem descrição.',
 
@@ -157,6 +164,7 @@ final class I18n {
 
             // List view — new suggestion modal
             'modal_new_title'          => '💡 Nova Sugestão',
+            'modal_edit_title'         => '✏️ Editar Sugestão',
             'field_title_label'        => 'Título',
             'placeholder_title'        => 'Ex: Adicionar filtro por data no relatório de alertas',
             'field_description_label'  => 'Descrição',
@@ -167,10 +175,13 @@ final class I18n {
             'btn_cancel'               => 'Cancelar',
             'btn_publish'              => 'Publicar Sugestão',
             'btn_publishing'           => 'Publicando...',
+            'btn_save_changes'         => 'Salvar Alterações',
+            'btn_saving_changes'       => 'Salvando...',
 
             // List view — toasts / confirms
             'msg_title_required'       => 'O título é obrigatório.',
             'msg_published_success'    => 'Sugestão publicada com sucesso! 🎉',
+            'msg_updated_success'      => 'Sugestão atualizada com sucesso! ✅',
             'msg_save_error'           => 'Erro ao salvar.',
             'msg_connection_error'     => 'Erro de conexão.',
             'msg_vote_registered'      => 'Voto registrado! 👍',
@@ -205,6 +216,7 @@ final class I18n {
 
             // Backend errors (shared between actions and views)
             'err_save_suggestion'      => 'Erro ao salvar sugestão.',
+            'err_update_suggestion'    => 'Erro ao atualizar sugestão.',
             'err_suggestion_not_found' => 'Sugestão não encontrada.',
             'err_vote_register'        => 'Erro ao registrar voto.',
             'err_no_permission'        => 'Sem permissão.',
