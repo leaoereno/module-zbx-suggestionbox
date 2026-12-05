@@ -706,10 +706,10 @@ $t = static fn(string $key): string => I18n::t($key);
         <?php if ($activeTag): ?>
             <span class="sb-tag-pill clear" onclick="sbFilterTag('')"><?= htmlspecialchars($t('clear_filter')) ?></span>
         <?php endif; ?>
-        <?php foreach ($allTags as $t): ?>
-            <span class="sb-tag-pill <?= $activeTag === $t ? 'active' : '' ?>"
-                  onclick="sbFilterTag(<?= htmlspecialchars(json_encode($t), ENT_QUOTES) ?>)">
-                #<?= htmlspecialchars($t) ?>
+        <?php foreach ($allTags as $tagItem): ?>
+            <span class="sb-tag-pill <?= $activeTag === $tagItem ? 'active' : '' ?>"
+                  onclick="sbFilterTag(<?= htmlspecialchars(json_encode($tagItem), ENT_QUOTES) ?>)">
+                #<?= htmlspecialchars($tagItem) ?>
             </span>
         <?php endforeach; ?>
     </div>
