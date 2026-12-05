@@ -3,7 +3,7 @@
 Módulo de Caixa de Sugestões para Zabbix 7.0 LTS. Permite que usuários logados criem e votem em ideias/sugestões de melhorias, facilitando a priorização do que será desenvolvido.
 
 **Autor:** Rafael Leão
-**Versão:** 1.1.0
+**Versão:** 1.2.0
 **Repositório:** https://github.com/leaoereno/module-zbx-suggestion-box
 
 ---
@@ -16,7 +16,7 @@ Módulo de Caixa de Sugestões para Zabbix 7.0 LTS. Permite que usuários logado
 - ✅ Busca em tempo real por título/descrição
 - ✅ Filtro por tag (pill clicável)
 - ✅ Ordenação: mais votados / mais recentes
-- ✅ Autor ou Super Admin pode excluir sugestões
+- ✅ Apenas Super Admin pode editar ou excluir sugestões
 - ✅ Relatório de mais votados (Super Admin)
 - ✅ Export CSV do relatório
 - ✅ UX/UI responsivo e moderno

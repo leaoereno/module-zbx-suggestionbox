@@ -2,7 +2,7 @@
     "manifest_version": 2,
     "id": "zbx-suggestion-box",
     "name": "Suggestion Box",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "namespace": "SuggestionBox",
     "author": "Rafael M. A. Leão Ereno - MALE",
     "description": "Caixa de Sugestões: usuários podem criar e votar em ideias para desenvolvimento.",
